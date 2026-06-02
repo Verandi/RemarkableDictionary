@@ -12,9 +12,13 @@ Adds two buttons — **Dictionary** and **Translate** — to the text selection 
 ## Demo
 
 
-<video width="100%" controls>
-  <source src="images/RemarkableDictionary.mp4" type="video/mp4">
-</video>
+
+
+https://github.com/user-attachments/assets/9d243f81-da7b-46fb-bb31-a14b40fdfbde
+
+
+
+
 
 
 ---
