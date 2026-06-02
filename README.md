@@ -1,0 +1,174 @@
+# reMarkable Dictionary & Translate Extension
+
+Adds two buttons — **Dictionary** and **Translate** — to the text selection popup menu in reMarkable's xochitl interface. When you select a word or phrase, you can instantly get its definition or an English translation, powered by the [Anthropic Claude API](https://www.anthropic.com/api).
+
+> ⚠️ **Compatible only with reMarkable software version 3.25.1.1**
+
+
+> ⚠️ **Feel free to take this file and adapt it for other reMarkable software versions!**
+
+---
+
+## Demo
+
+
+<video width="100%" controls>
+  <source src="images/RemarkableDictionary.mp4" type="video/mp4">
+</video>
+
+
+---
+
+## Screenshots
+
+|  |  |  |
+|:---:|:---:|:---:|
+| ![Popup](images/1.png) | ![Popup](images/2.png) | ![Popup](images/3.png) |
+
+
+---
+
+## How It Works
+
+This extension uses the [xovi](https://github.com/asivery/xovi) framework and its [qt-resource-rebuilder](https://github.com/asivery/rm-xovi-extensions/tree/master/qt-resource-rebuilder) plugin to inject new buttons into xochitl's text selection menu.
+
+When you select text and tap **Dictionary** or **Translate**, the tablet sends the selected text to the Anthropic Claude API (`claude-haiku-4-5`) over Wi-Fi and displays the result directly on screen.
+
+- **Dictionary**: returns a concise definition (max ~300 characters)
+- **Translate**: translates the selected text into English
+
+---
+
+## Prerequisites
+
+1. **reMarkable software version 3.25.1.1** (other versions are not supported)
+2. **SSH access** to your reMarkable (via USB or Wi-Fi)
+3. **xovi** installed on the device
+4. **qt-resource-rebuilder** xovi extension installed
+5. An **Anthropic API key** — see below for how to get one
+6. **Wi-Fi** enabled on your reMarkable during use
+
+---
+
+## Getting an Anthropic API Key
+
+1. Go to [console.anthropic.com](https://console.anthropic.com) and create an account (or log in).
+2. In the left sidebar, click **API Keys**.
+3. Click **Create Key**, give it a name (e.g. `remarkable-dictionary`), and confirm.
+4. **Copy the key immediately** — it won't be shown again.
+5. Store it somewhere safe (e.g. a password manager).
+
+
+---
+
+## Installation
+
+### Step 1 — Install xovi
+
+Follow the [official xovi installation instructions](https://github.com/asivery/rm-xovi-extensions?tab=readme-ov-file#to-install-xovi). The quickest method if you have [Vellum](https://remarkable.guide/guide/software/vellum.html) installed is:
+
+```sh
+vellum add xovi
+```
+
+Or install manually via SSH by following the instructions in the xovi repository.
+
+### Step 2 — Install qt-resource-rebuilder
+
+The qt-resource-rebuilder is the xovi plugin that loads `.qmd` extension files. Install it by copying the `qt-resource-rebuilder.xovi` file to the xovi extensions directory:
+
+```sh
+# On your reMarkable (via SSH)
+cp qt-resource-rebuilder.xovi /home/root/xovi/extensions/
+```
+
+Refer to the [qt-resource-rebuilder README](https://github.com/asivery/rm-xovi-extensions/tree/master/qt-resource-rebuilder) for full details.
+
+### Step 3 — Enable GlyphSelection in xochitl.conf
+
+To enable text selection, you must enable `GlyphSelection` in the xochitl configuration file.
+
+Connect via SSH and edit the file:
+
+```sh
+# File location:
+/home/root/.config/remarkable/xochitl.conf
+```
+
+Find or add the following line in the `[General]` section:
+
+```ini
+[General]
+GlyphSelection=true
+```
+
+
+### Step 4 — Add your API key to the QMD file
+
+Open `3.25.1.1/dictionaryEnglish.qmd` in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
+
+```
+xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
+```
+
+→ becomes:
+
+```
+xhr.setRequestHeader("x-api-key", "sk-ant-api03-...");
+```
+
+
+### Step 5 — Copy the QMD file to the tablet
+
+Transfer the modified `.qmd` file to the qt-resource-rebuilder directory via SSH (replace `<your-tablet-ip>` with your device's IP address):
+
+```sh
+scp 3.25.1.1/dictionaryEnglish.qmd root@<your-tablet-ip>:/home/root/xovi/exthome/qt-resource-rebuilder/
+```
+
+Or if you're already in an SSH session on the device, copy it from wherever you transferred it:
+
+```sh
+cp /path/to/dictionaryEnglish.qmd /home/root/xovi/exthome/qt-resource-rebuilder/
+```
+
+### Step 6 — Restart xovi and xochitl
+
+```sh
+# Restart xovi
+~/xovi/start
+
+# Then restart xochitl to apply xochitl.conf changes
+systemctl restart xochitl
+```
+
+---
+
+## Usage
+
+1. Open any document (PDF, notebook, etc.) on your reMarkable.
+2. Select a word, or drag to select a phrase.
+3. The text selection popup will appear with the new **Dictionary** and **Translate** buttons.
+4. Tap **Dictionary** to get the definition, or **Translate** to get an English translation.
+5. A "Processing…" message appears while the request is in progress.
+6. The result is shown inline. Tap **Close** to dismiss it.
+
+> **Wi-Fi must be enabled** for the API call to succeed. If you see "Network error", check your connection.
+
+---
+
+
+---
+
+## Credits & References
+
+- [xovi](https://github.com/asivery/xovi) by [@asivery](https://github.com/asivery) — the extension framework
+- [rm-xovi-extensions](https://github.com/asivery/rm-xovi-extensions) — qt-resource-rebuilder and other extensions
+- [xovi-qmd-extensions](https://github.com/rmitchellscott/xovi-qmd-extensions) — community QMD extensions
+- [remarkable.guide](https://remarkable.guide) — community documentation
+
+---
+
+## License
+
+MIT
