@@ -102,7 +102,7 @@ Connect via SSH and edit the file:
 Find or add the following line in the `[General]` section:
 
 ```ini
-[General]
+[Experimental]
 GlyphSelection=true
 ```
 
