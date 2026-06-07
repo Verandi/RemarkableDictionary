@@ -7,7 +7,7 @@ Adds two buttons — **Dictionary** and **Translate** — to the text selection 
 
 > ⚠️ **Feel free to take this file and adapt it for other reMarkable software versions!**
 > 
-> ⚠️ **The original file (without hash pointers) is the "original" folder.**
+> ⚠️ **The original file (without hash pointers) is in the "original" folder.**
 
 ---
 
