@@ -2,10 +2,11 @@
 
 Adds two buttons — **Dictionary** and **Translate** — to the text selection popup menu in reMarkable's xochitl interface. When you select a word or phrase, you can instantly get its definition or an English translation, powered by the [Anthropic Claude API](https://www.anthropic.com/api).
 
-> ⚠️ **Compatible only with reMarkable software version 3.25.1.1**
+> ⚠️ **Compatible with reMarkable software version 3.25.1.1 and 3.27.1.0**
 
 
 > ⚠️ **Feel free to take this file and adapt it for other reMarkable software versions!**
+> ⚠️ **The original file (without hash pointers) is the "original" folder.**
 
 ---
 
@@ -157,7 +158,7 @@ systemctl restart xochitl
 5. A "Processing…" message appears while the request is in progress.
 6. The result is shown inline. Tap **Close** to dismiss it.
 
-> **Wi-Fi must be enabled** for the API call to succeed. If you see "Network error", check your connection.
+> **Wi-Fi must be enabled** for the API call to succeed. If you see "Network error", check your connection. If you see "401 Unauthorized", check YOUR_ANTHROPIC_API_KEY value on the qmd file. 
 
 ---
 

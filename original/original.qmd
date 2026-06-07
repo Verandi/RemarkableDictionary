@@ -1,0 +1,142 @@
+AFFECT [[/qml/device/view/documentview/GlyphSelectionHandler.qml]]
+TRAVERSE ?#[[selectionMenu]]
+LOCATE AFTER ALL
+INSERT {
+    ~&ArkControls&~.~&ContextualMenu&~.~&Button&~ {
+        ~&id&~: glyphTranslate
+        ~&focusPolicy&~: ~&Qt&~.~&NoFocus&~
+        ~&type&~: ~&selectionMenu&~.~&type&~
+        ~&iconSource&~: ~&"qrc:/ark/icons/lens&~
+        ~&text&~: "Translate"
+        ~&onClicked&~: {
+            ~&console&~.log("[TRADUCI] clicked");
+            var _nb = ~&notificationBar&~;
+            var _mt = ~&messageTimer&~;
+
+            _nb.~&notification&~ = { ~&message&~: "Processing..." };
+            _nb.~&showWithoutTimeout&~ = true;
+            _mt.~&restart&~();
+
+            var xhr = new XMLHttpRequest();
+            xhr.onreadystatechange = function() {
+                ~&console&~.log("[TRADUCI] readyState=" + xhr.readyState + " status=" + xhr.status);
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    ~&console&~.log("[TRADUCI] responseText=" + xhr.responseText);
+                    if (xhr.status === 0) {
+                        _nb.~&showWithoutTimeout&~ = false;
+                        _nb.~&notification&~ = { ~&message&~: "Network error. Check your WiFi connection" };
+                        _mt.~&restart&~();
+                    } else if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            var resp = JSON.parse(xhr.responseText);
+                            var text = resp.content[0].text;
+                            ~&console&~.log("[TRADUCI] text=" + text);
+                            _nb.~&notification&~ = {
+                                ~&message&~: text,
+                                ~&action&~: "Close",
+                                onClicked: (function(_n, _t) {
+                                    return function() { _t.~&stop&~(); _n.~&showWithoutTimeout&~ = false; };
+                                })(_nb, _mt)
+                            };
+                            _nb.~&showWithoutTimeout&~ = true;
+                            _mt.~&stop&~();
+                        } catch(e) {
+                            ~&console&~.log("[TRADUCI] parse error: " + e);
+                            _nb.~&showWithoutTimeout&~ = false;
+                            _nb.~&notification&~ = { ~&message&~: "Server response error." };
+                            _mt.~&restart&~();
+                        }
+                    } else {
+                        ~&console&~.log("[TRADUCI] HTTP error: " + xhr.status);
+                        _nb.~&showWithoutTimeout&~ = false;
+                        _nb.~&notification&~ = { ~&message&~: "Server response error: " + xhr.status };
+                        _mt.~&restart&~();
+                    }
+                }
+            };
+            var body = JSON.stringify({
+                model: "claude-haiku-4-5-20251001",
+                max_tokens: 1024,
+                messages: [{ role: "user", content: "Translate this text in english: " + ~&selectedText&~.replace(/\n/g, ~&" &~) }]
+            });
+            ~&console&~.log("[TRADUCI] sending body=" + body);
+            xhr.~&open&~("POST", "https://api.anthropic.com/v1/messages");
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
+            xhr.setRequestHeader("anthropic-version", "2023-06-01");
+            xhr.~&send&~(body);
+            ~&console&~.log("[TRADUCI] sent");
+        }
+    }
+
+    ~&ArkControls&~.~&ContextualMenu&~.~&Button&~ {
+        ~&id&~: glyphDictionary
+        ~&focusPolicy&~: ~&Qt&~.~&NoFocus&~
+        ~&type&~: ~&selectionMenu&~.~&type&~
+        ~&iconSource&~: ~&"qrc:/ark/icons/lens&~
+        ~&text&~: "Dictionary"
+        ~&onClicked&~: {
+            ~&console&~.log("[DIZIONARIO] clicked");
+            var _nb = ~&notificationBar&~;
+            var _mt = ~&messageTimer&~;
+
+            _nb.~&notification&~ = { ~&message&~: "Processing..." };
+            _nb.~&showWithoutTimeout&~ = true;
+            _mt.~&restart&~();
+
+            var xhr = new XMLHttpRequest();
+            xhr.onreadystatechange = function() {
+                ~&console&~.log("[DIZIONARIO] readyState=" + xhr.readyState + " status=" + xhr.status);
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    ~&console&~.log("[DIZIONARIO] responseText=" + xhr.responseText);
+                    if (xhr.status === 0) {
+                        _nb.~&showWithoutTimeout&~ = false;
+                        _nb.~&notification&~ = { ~&message&~: "Network error. Check your WiFi connection." };
+                        _mt.~&restart&~();
+                    } else if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            var resp = JSON.parse(xhr.responseText);
+                            var text = resp.content[0].text;
+                            ~&console&~.log("[DIZIONARIO] text=" + text);
+                            _nb.~&notification&~ = {
+                                ~&message&~: text,
+                                ~&action&~: "Close",
+                                onClicked: (function(_n, _t) {
+                                    return function() { _t.~&stop&~(); _n.~&showWithoutTimeout&~ = false; };
+                                })(_nb, _mt)
+                            };
+                            _nb.~&showWithoutTimeout&~ = true;
+                            _mt.~&stop&~();
+                        } catch(e) {
+                            ~&console&~.log("[DIZIONARIO] parse error: " + e);
+                            _nb.~&showWithoutTimeout&~ = false;
+                            _nb.~&notification&~ = { ~&message&~: "Server response error." };
+                            _mt.~&restart&~();
+                        }
+                    } else {
+                        ~&console&~.log("[DIZIONARIO] HTTP error: " + xhr.status);
+                        _nb.~&showWithoutTimeout&~ = false;
+                        _nb.~&notification&~ = { ~&message&~: "Server response error: " + xhr.status };
+                        _mt.~&restart&~();
+                    }
+                }
+            };
+            var body = JSON.stringify({
+                model: "claude-haiku-4-5-20251001",
+                max_tokens: 1024,
+                messages: [{ role: "user", content: "Give me the meaning of this. Answer in max 300 characters, so be a simple dictionary.: " + ~&selectedText&~.replace(/\n/g, ~&" &~) }]
+            });
+            ~&console&~.log("[DIZIONARIO] sending body=" + body);
+            xhr.~&open&~("POST", "https://api.anthropic.com/v1/messages");
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
+            xhr.setRequestHeader("anthropic-version", "2023-06-01");
+            xhr.~&send&~(body);
+            ~&console&~.log("[DIZIONARIO] sent");
+        }
+    }
+
+}
+END TRAVERSE
+END AFFECT
+
