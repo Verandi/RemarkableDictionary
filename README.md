@@ -2,7 +2,7 @@
 
 Adds two buttons — **Dictionary** and **Translate** — to the text selection popup menu in reMarkable's xochitl interface. When you select a word or phrase, you can instantly get its definition or an English translation, powered by the [Anthropic Claude API](https://www.anthropic.com/api).
 
-> ⚠️ **Compatible with reMarkable software version 3.25.1.1 and 3.27.1.0**
+> ⚠️ **Supported on reMarkable software version 3.27.x.x.** Other versions might work but have not been tested.
 
 
 > ⚠️ **Feel free to take this file and adapt it for other reMarkable software versions!**
@@ -47,7 +47,7 @@ When you select text and tap **Dictionary** or **Translate**, the tablet sends t
 
 ## Prerequisites
 
-1. **reMarkable software version 3.25.1.1** (other versions are not supported)
+1. **reMarkable software version 3.27.x.x** (other versions might work, but have not been tested)
 2. **SSH access** to your reMarkable (via USB or Wi-Fi)
 3. **xovi** installed on the device
 4. **qt-resource-rebuilder** xovi extension installed
@@ -69,7 +69,54 @@ When you select text and tap **Dictionary** or **Translate**, the tablet sends t
 
 ## Installation
 
-### Step 1 — Install xovi
+Follow the section below that matches your situation: **"xovi already installed"** if you already have xovi (and qt-resource-rebuilder) set up on your device, or **"xovi not installed"** for the full setup from scratch.
+
+### xovi already installed
+
+#### Step 1 — Add your API key to the QMD file
+
+Open `3.27.X.X/dictionaryEnglish.qmd` in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
+
+```
+xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
+```
+
+→ becomes:
+
+```
+xhr.setRequestHeader("x-api-key", "sk-ant-api03-...");
+```
+
+#### Step 2 — Copy the QMD file to the tablet
+
+Transfer the modified `.qmd` file to the qt-resource-rebuilder directory via SSH (replace `<your-tablet-ip>` with your device's IP address):
+
+```sh
+scp 3.27.X.X/dictionaryEnglish.qmd root@<your-tablet-ip>:/home/root/xovi/exthome/qt-resource-rebuilder/
+```
+
+Or if you're already in an SSH session on the device, copy it from wherever you transferred it:
+
+```sh
+cp /path/to/dictionaryEnglish.qmd /home/root/xovi/exthome/qt-resource-rebuilder/
+```
+
+#### Step 3 — Rebuild the hashtable
+
+```sh
+# On your reMarkable (via SSH)
+~/xovi/rebuild_hashtable
+```
+
+#### Step 4 — Start xovi
+
+```sh
+~/xovi/start
+```
+
+### xovi not installed
+
+#### Step 1 — Install xovi
 
 Follow the [official xovi installation instructions](https://github.com/asivery/rm-xovi-extensions?tab=readme-ov-file#to-install-xovi). The quickest method if you have [Vellum](https://remarkable.guide/guide/software/vellum.html) installed is:
 
@@ -79,7 +126,7 @@ vellum add xovi
 
 Or install manually via SSH by following the instructions in the xovi repository.
 
-### Step 2 — Install qt-resource-rebuilder
+#### Step 2 — Install qt-resource-rebuilder
 
 The qt-resource-rebuilder is the xovi plugin that loads `.qmd` extension files. Install it by copying the `qt-resource-rebuilder.xovi` file to the xovi extensions directory:
 
@@ -90,7 +137,7 @@ cp qt-resource-rebuilder.xovi /home/root/xovi/extensions/
 
 Refer to the [qt-resource-rebuilder README](https://github.com/asivery/rm-xovi-extensions/tree/master/qt-resource-rebuilder) for full details.
 
-### Step 3 — Enable GlyphSelection in xochitl.conf
+#### Step 3 — Enable GlyphSelection in xochitl.conf
 
 To enable text selection, you must enable `GlyphSelection` in the xochitl configuration file.
 
@@ -109,9 +156,9 @@ GlyphSelection=true
 ```
 
 
-### Step 4 — Add your API key to the QMD file
+#### Step 4 — Add your API key to the QMD file
 
-Open `3.25.1.1/dictionaryEnglish.qmd` in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
+Open `3.27.X.X/dictionaryEnglish.qmd` in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
 
 ```
 xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
@@ -124,12 +171,12 @@ xhr.setRequestHeader("x-api-key", "sk-ant-api03-...");
 ```
 
 
-### Step 5 — Copy the QMD file to the tablet
+#### Step 5 — Copy the QMD file to the tablet
 
 Transfer the modified `.qmd` file to the qt-resource-rebuilder directory via SSH (replace `<your-tablet-ip>` with your device's IP address):
 
 ```sh
-scp 3.25.1.1/dictionaryEnglish.qmd root@<your-tablet-ip>:/home/root/xovi/exthome/qt-resource-rebuilder/
+scp 3.27.X.X/dictionaryEnglish.qmd root@<your-tablet-ip>:/home/root/xovi/exthome/qt-resource-rebuilder/
 ```
 
 Or if you're already in an SSH session on the device, copy it from wherever you transferred it:
@@ -138,7 +185,7 @@ Or if you're already in an SSH session on the device, copy it from wherever you 
 cp /path/to/dictionaryEnglish.qmd /home/root/xovi/exthome/qt-resource-rebuilder/
 ```
 
-### Step 6 — Restart xovi and xochitl
+#### Step 6 — Restart xovi and xochitl
 
 ```sh
 # Restart xovi
@@ -159,7 +206,7 @@ systemctl restart xochitl
 5. A "Processing…" message appears while the request is in progress.
 6. The result is shown inline. Tap **Close** to dismiss it.
 
-> **Wi-Fi must be enabled** for the API call to succeed. If you see "Network error", check your connection. If you see "401 Unauthorized", check YOUR_ANTHROPIC_API_KEY value on the qmd file. 
+> **Wi-Fi must be enabled** for the API call to succeed. If you see "Network error", check your connection. If you see "401 Unauthorized", check the YOUR_ANTHROPIC_API_KEY value in the qmd file. 
 
 ---
 
