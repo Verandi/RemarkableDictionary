@@ -1,0 +1,145 @@
+AFFECT [[12259112214001761982]]
+TRAVERSE ?#[[10742505294233132260]]
+LOCATE AFTER ALL
+INSERT {
+    ~&425121728314878811&~.~&16765000136167945189&~.~&7081261925573&~ {
+        ~&5972374&~: glyphTranslate
+        ~&481641799955318521&~: ~&5971598&~.~&233696851602406&~
+        ~&6504337259&~: ~&10742505294233132260&~.~&6504337259&~
+        ~&8399601734642709923&~: ~&"15094524446771849602&~
+        ~&6504315758&~: "Translate"
+        ~&254542236275632405&~: {
+            ~&233724020023100&~.log("[TRADUCI] clicked");
+            var _nb = ~&8042775487372731173&~;
+            var _mt = ~&16233397387354133199&~;
+
+            _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Processing..." };
+            _nb.~&1005189986693850405&~ = true;
+            _mt.~&233743006639214&~();
+            ~&6504254477&~.~&8399151258996061234&~ = false;
+
+            var xhr = new XMLHttpRequest();
+            xhr.onreadystatechange = function() {
+                ~&233724020023100&~.log("[TRADUCI] readyState=" + xhr.readyState + " status=" + xhr.status);
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    ~&6504254477&~.~&214622501183&~();
+                    ~&233724020023100&~.log("[TRADUCI] responseText=" + xhr.responseText);
+                    if (xhr.status === 0) {
+                        _nb.~&1005189986693850405&~ = false;
+                        _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Network error. Check your WiFi connection" };
+                        _mt.~&233743006639214&~();
+                    } else if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            var resp = JSON.parse(xhr.responseText);
+                            var text = resp.content[0].text;
+                            ~&233724020023100&~.log("[TRADUCI] text=" + text);
+                            _nb.~&16299287846731412336&~ = {
+                                ~&233736549263054&~: text,
+                                ~&7082453764199&~: "Close",
+                                onClicked: (function(_n, _t) {
+                                    return function() { _t.~&6504295855&~(); _n.~&1005189986693850405&~ = false; };
+                                })(_nb, _mt)
+                            };
+                            _nb.~&1005189986693850405&~ = true;
+                            _mt.~&6504295855&~();
+                        } catch(e) {
+                            ~&233724020023100&~.log("[TRADUCI] parse error: " + e);
+                            _nb.~&1005189986693850405&~ = false;
+                            _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Server response error." };
+                            _mt.~&233743006639214&~();
+                        }
+                    } else {
+                        ~&233724020023100&~.log("[TRADUCI] HTTP error: " + xhr.status);
+                        _nb.~&1005189986693850405&~ = false;
+                        _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Server response error: " + xhr.status };
+                        _mt.~&233743006639214&~();
+                    }
+                }
+            };
+            var body = JSON.stringify({
+                model: "claude-haiku-4-5-20251001",
+                max_tokens: 1024,
+                messages: [{ role: "user", content: "Translate this text in english: " + ~&16536305558369206583&~.replace(/\n/g, ~&"180905&~) }]
+            });
+            ~&233724020023100&~.log("[TRADUCI] sending body=" + body);
+            xhr.~&6504147419&~("POST", "https://api.anthropic.com/v1/messages");
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
+            xhr.setRequestHeader("anthropic-version", "2023-06-01");
+            xhr.~&6504279475&~(body);
+            ~&233724020023100&~.log("[TRADUCI] sent");
+        }
+    }
+
+    ~&425121728314878811&~.~&16765000136167945189&~.~&7081261925573&~ {
+        ~&5972374&~: glyphDictionary
+        ~&481641799955318521&~: ~&5971598&~.~&233696851602406&~
+        ~&6504337259&~: ~&10742505294233132260&~.~&6504337259&~
+        ~&8399601734642709923&~: ~&"15094524446771849602&~
+        ~&6504315758&~: "Dictionary"
+        ~&254542236275632405&~: {
+            ~&233724020023100&~.log("[DIZIONARIO] clicked");
+            var _nb = ~&8042775487372731173&~;
+            var _mt = ~&16233397387354133199&~;
+
+            _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Processing..." };
+            _nb.~&1005189986693850405&~ = true;
+            _mt.~&233743006639214&~();
+            ~&6504254477&~.~&8399151258996061234&~ = false;
+
+            var xhr = new XMLHttpRequest();
+            xhr.onreadystatechange = function() {
+                ~&233724020023100&~.log("[DIZIONARIO] readyState=" + xhr.readyState + " status=" + xhr.status);
+                if (xhr.readyState === XMLHttpRequest.DONE) {
+                    ~&6504254477&~.~&214622501183&~();
+                    ~&233724020023100&~.log("[DIZIONARIO] responseText=" + xhr.responseText);
+                    if (xhr.status === 0) {
+                        _nb.~&1005189986693850405&~ = false;
+                        _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Network error. Check your WiFi connection." };
+                        _mt.~&233743006639214&~();
+                    } else if (xhr.status >= 200 && xhr.status < 300) {
+                        try {
+                            var resp = JSON.parse(xhr.responseText);
+                            var text = resp.content[0].text;
+                            ~&233724020023100&~.log("[DIZIONARIO] text=" + text);
+                            _nb.~&16299287846731412336&~ = {
+                                ~&233736549263054&~: text,
+                                ~&7082453764199&~: "Close",
+                                onClicked: (function(_n, _t) {
+                                    return function() { _t.~&6504295855&~(); _n.~&1005189986693850405&~ = false; };
+                                })(_nb, _mt)
+                            };
+                            _nb.~&1005189986693850405&~ = true;
+                            _mt.~&6504295855&~();
+                        } catch(e) {
+                            ~&233724020023100&~.log("[DIZIONARIO] parse error: " + e);
+                            _nb.~&1005189986693850405&~ = false;
+                            _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Server response error." };
+                            _mt.~&233743006639214&~();
+                        }
+                    } else {
+                        ~&233724020023100&~.log("[DIZIONARIO] HTTP error: " + xhr.status);
+                        _nb.~&1005189986693850405&~ = false;
+                        _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Server response error: " + xhr.status };
+                        _mt.~&233743006639214&~();
+                    }
+                }
+            };
+            var body = JSON.stringify({
+                model: "claude-haiku-4-5-20251001",
+                max_tokens: 1024,
+                messages: [{ role: "user", content: "Give me the meaning of this. Answer in max 300 characters, so be a simple dictionary.: " + ~&16536305558369206583&~.replace(/\n/g, ~&"180905&~) }]
+            });
+            ~&233724020023100&~.log("[DIZIONARIO] sending body=" + body);
+            xhr.~&6504147419&~("POST", "https://api.anthropic.com/v1/messages");
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
+            xhr.setRequestHeader("anthropic-version", "2023-06-01");
+            xhr.~&6504279475&~(body);
+            ~&233724020023100&~.log("[DIZIONARIO] sent");
+        }
+    }
+
+}
+END TRAVERSE
+END AFFECT
