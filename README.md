@@ -2,7 +2,16 @@
 
 Adds two buttons — **Dictionary** and **Translate** — to the text selection popup menu in reMarkable's xochitl interface. When you select a word or phrase, you can instantly get its definition or an English translation, powered by the [Anthropic Claude API](https://www.anthropic.com/api).
 
-> ⚠️ **Supported on reMarkable software version 3.27.x.x.** Other versions might work but have not been tested.
+> ✅ **Tested on reMarkable software 3.27.x.x and 3.28.0.172.** The `3.27.X.X/dictionaryEnglish.qmd` file works on 3.28 without changes.
+
+> [!IMPORTANT]
+> **Updating to 3.28? Read this first.** The extension itself works unchanged, but the xovi stack around it needs attention:
+>
+> 1. **Update qt-resource-rebuilder to `pre-v20` or newer** ([rm-xovi-extensions releases](https://github.com/asivery/rm-xovi-extensions/releases)). With v19 xochitl crashes on startup. After replacing `qt-resource-rebuilder.so`, run `~/xovi/rebuild_hashtable` again.
+> 2. **AppLoad v0.5.x is not compatible with 3.28** — xochitl aborts with `Couldn't resolve the hashed identifier ... required by AppLoad hooks in main UI`. Update it to [v0.6.0 or newer](https://github.com/asivery/rm-appload/releases) or move `appload.so` out of `~/xovi/extensions.d/`.
+> 3. **Other `.qmd` extensions built for 3.27 may crash xochitl** (e.g. `Cannot resolve hash ... required by <file>.qmd`). Check `journalctl -u xochitl` and remove or update the offending files.
+> 4. **On 3.28, restarting xochitl can crash it on shutdown**, which triggers reMarkable's emergency service and **reboots the tablet** (losing xovi). `~/xovi/start` and `~/xovi/rebuild_hashtable` both restart xochitl. Workarounds: use [xovi-tripletap v1.1.1+](https://github.com/rmitchellscott/xovi-tripletap) (waits for xochitl to be idle before restarting), and/or run `systemctl mask --runtime rm-emergency.service` before `~/xovi/start` (the mask lasts only until the next reboot).
+> 5. If xochitl hits systemd's start limit after several failed attempts, run `systemctl reset-failed xochitl` before trying again.
 
 
 > ⚠️ **Feel free to take this file and adapt it for other reMarkable software versions!**
@@ -47,7 +56,7 @@ When you select text and tap **Dictionary** or **Translate**, the tablet sends t
 
 ## Prerequisites
 
-1. **reMarkable software version 3.27.x.x** (other versions might work, but have not been tested)
+1. **reMarkable software version 3.27.x.x or 3.28.x.x** (see the 3.28 notes at the top)
 2. **SSH access** to your reMarkable (via USB or Wi-Fi)
 3. **xovi** installed on the device
 4. **qt-resource-rebuilder** xovi extension installed
