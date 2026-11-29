@@ -6,10 +6,10 @@ Adds two buttons — **Dictionary** and **Translate** — to the text selection 
 > - **3.27.x / 3.28.x** → `3.27.X.X/dictionaryEnglish.qmd` (works on 3.28 without changes)
 > - **3.29.x** → `3.29.1.0/dictionaryEnglish.qmd` — thanks to [@NatalieElizabeth](https://github.com/NatalieElizabeth) for the 3.29 port ([#2](https://github.com/Verandi/RemarkableDictionary/pull/2))
 >
-> **3.29 notes:** `GlyphSelectionHandler.qml` was renamed to `PdfTextSelectionHandler.qml`, and the selection now closes after each request. `GlyphSelection` no longer exists in 3.29's experimental settings, so the `xochitl.conf` step can be skipped. To select text, use the selection tool in Select mode and **press and hold before dragging** (a quick drag does a normal lasso selection).
+> **3.29 notes:** `GlyphSelectionHandler.qml` was renamed to `PdfTextSelectionHandler.qml`, and the selection now closes after each request. `GlyphSelection` no longer exists in 3.29's experimental settings, so the `xochitl.conf` step can be skipped. The xovi stack notes below for 3.28 apply to 3.29 as well: qt-resource-rebuilder `pre-v20` and AppLoad v0.6.0 work on 3.29.1.0, remember to rebuild the hashtable after updating, and check your other `.qmd` extensions (some 3.28 ones fail on 3.29). To select text, use the selection tool in Select mode and **press and hold before dragging** (a quick drag does a normal lasso selection).
 
 > [!IMPORTANT]
-> **Updating to 3.28? Read this first.** The extension itself works unchanged, but the xovi stack around it needs attention:
+> **Updating to 3.28 or 3.29? Read this first.** The extension itself works unchanged, but the xovi stack around it needs attention:
 >
 > 1. **Update qt-resource-rebuilder to `pre-v20` or newer** ([rm-xovi-extensions releases](https://github.com/asivery/rm-xovi-extensions/releases)). With v19 xochitl crashes on startup. After replacing `qt-resource-rebuilder.so`, run `~/xovi/rebuild_hashtable` again.
 > 2. **AppLoad v0.5.x is not compatible with 3.28** — xochitl aborts with `Couldn't resolve the hashed identifier ... required by AppLoad hooks in main UI`. Update it to [v0.6.0 or newer](https://github.com/asivery/rm-appload/releases) or move `appload.so` out of `~/xovi/extensions.d/`.
