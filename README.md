@@ -2,7 +2,11 @@
 
 Adds two buttons — **Dictionary** and **Translate** — to the text selection popup menu in reMarkable's xochitl interface. When you select a word or phrase, you can instantly get its definition or an English translation, powered by the [Anthropic Claude API](https://www.anthropic.com/api).
 
-> ✅ **Tested on reMarkable software 3.27.x.x and 3.28.0.172.** The `3.27.X.X/dictionaryEnglish.qmd` file works on 3.28 without changes.
+> ✅ **Tested on reMarkable software 3.27.x.x, 3.28.0.172 and 3.29.1.0.** Pick the folder that matches your version:
+> - **3.27.x / 3.28.x** → `3.27.X.X/dictionaryEnglish.qmd` (works on 3.28 without changes)
+> - **3.29.x** → `3.29.1.0/dictionaryEnglish.qmd` — thanks to [@NatalieElizabeth](https://github.com/NatalieElizabeth) for the 3.29 port ([#2](https://github.com/Verandi/RemarkableDictionary/pull/2))
+>
+> **3.29 notes:** `GlyphSelectionHandler.qml` was renamed to `PdfTextSelectionHandler.qml`, and the selection now closes after each request. `GlyphSelection` no longer exists in 3.29's experimental settings, so the `xochitl.conf` step can be skipped. To select text, use the selection tool in Select mode and **press and hold before dragging** (a quick drag does a normal lasso selection).
 
 > [!IMPORTANT]
 > **Updating to 3.28? Read this first.** The extension itself works unchanged, but the xovi stack around it needs attention:
@@ -56,7 +60,7 @@ When you select text and tap **Dictionary** or **Translate**, the tablet sends t
 
 ## Prerequisites
 
-1. **reMarkable software version 3.27.x.x or 3.28.x.x** (see the 3.28 notes at the top)
+1. **reMarkable software version 3.27.x.x, 3.28.x.x or 3.29.x.x** (see the version notes at the top)
 2. **SSH access** to your reMarkable (via USB or Wi-Fi)
 3. **xovi** installed on the device
 4. **qt-resource-rebuilder** xovi extension installed
@@ -84,7 +88,7 @@ Follow the section below that matches your situation: **"xovi already installed"
 
 #### Step 1 — Add your API key to the QMD file
 
-Open `3.27.X.X/dictionaryEnglish.qmd` in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
+Open `3.27.X.X/dictionaryEnglish.qmd` (or `3.29.1.0/dictionaryEnglish.qmd` on 3.29) in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
 
 ```
 xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
@@ -167,7 +171,7 @@ GlyphSelection=true
 
 #### Step 4 — Add your API key to the QMD file
 
-Open `3.27.X.X/dictionaryEnglish.qmd` in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
+Open `3.27.X.X/dictionaryEnglish.qmd` (or `3.29.1.0/dictionaryEnglish.qmd` on 3.29) in a text editor and replace **both** occurrences of `YOUR_ANTHROPIC_API_KEY` with your actual Anthropic API key:
 
 ```
 xhr.setRequestHeader("x-api-key", "YOUR_ANTHROPIC_API_KEY");
