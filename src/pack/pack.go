@@ -22,6 +22,9 @@ const blockSize = 32 << 10
 const maxBlock = 64 << 20
 
 // Entry is one dictionary entry. Senses are [meaning, [[example, translation], ...]].
+// Of lists the base words when the entry is an inflected form ("toutes" is a
+// form of "tout"); an entry with only Of just leads there. Base is set by
+// Lookup on the entries of a base word.
 type Entry struct {
 	Word   string   `json:"w"`
 	Lang   string   `json:"lang"`
@@ -30,6 +33,8 @@ type Entry struct {
 	Ipa    string   `json:"ipa,omitempty"`
 	Forms  string   `json:"forms,omitempty"`
 	Etym   string   `json:"etym,omitempty"`
+	Of     []string `json:"of,omitempty"`
+	Base   bool     `json:"base,omitempty"`
 	Senses [][2]any `json:"senses"`
 }
 
@@ -157,6 +162,62 @@ func (p *File) Find(word string) []byte {
 			return data[len(head):n]
 		}
 		data = data[n+1:]
+	}
+	return nil
+}
+
+// Lookup returns the entries of the first word found, those with the same case
+// first, and after an inflected form the entries of its base word. from is a
+// language code or "auto".
+func (p *File) Lookup(words []string, from string) []Entry {
+	find := func(w, lang string, exactOnly bool) []Entry {
+		var all, exact, other []Entry
+		if b := p.Find(w); b == nil || json.Unmarshal(b, &all) != nil {
+			return nil
+		}
+		for _, e := range all {
+			if lang != "auto" && e.Lang != lang {
+				continue
+			}
+			if e.Word == w {
+				exact = append(exact, e)
+			} else if !exactOnly {
+				other = append(other, e)
+			}
+		}
+		return append(exact, other...)
+	}
+	for _, w := range words {
+		var out []Entry
+		seen := map[string]bool{}
+		var add func(list []Entry, base bool, depth int)
+		add = func(list []Entry, base bool, depth int) {
+			for _, e := range list {
+				if len(e.Senses) > 0 {
+					e.Base = base
+					out = append(out, e)
+				}
+			}
+			if depth == 0 {
+				return
+			}
+			for _, e := range list {
+				for _, of := range e.Of {
+					if k := e.Lang + "\t" + of; !seen[k] && of != e.Word && len(seen) < 8 {
+						seen[k] = true
+						add(find(of, e.Lang, true), true, depth-1)
+					}
+				}
+			}
+		}
+		first := find(w, from, false)
+		for _, e := range first {
+			seen[e.Lang+"\t"+e.Word] = true
+		}
+		add(first, false, 2)
+		if len(out) > 0 {
+			return out
+		}
 	}
 	return nil
 }

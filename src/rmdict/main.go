@@ -94,6 +94,7 @@ type packInfo struct {
 	Size   int64  `json:"size"`
 	Sha256 string `json:"sha256"`
 	Words  int    `json:"words"`
+	Format int    `json:"format,omitempty"`
 	Date   string `json:"date"`
 }
 
@@ -270,28 +271,12 @@ func lookup(dir string, langs []string, from string, words []string) {
 		if err != nil {
 			continue
 		}
-		for _, w := range words {
-			var all, exact, other []pack.Entry
-			if b := p.Find(w); b == nil || json.Unmarshal(b, &all) != nil {
-				continue
-			}
-			for _, e := range all {
-				if from != "auto" && e.Lang != from {
-					continue
-				}
-				if e.Word == w {
-					exact = append(exact, e)
-				} else {
-					other = append(other, e)
-				}
-			}
-			if out := append(exact, other...); len(out) > 0 {
-				say(map[string]any{"dictionary": l, "entries": out})
-				p.Close()
-				return
-			}
-		}
+		out := p.Lookup(words, from)
 		p.Close()
+		if len(out) > 0 {
+			say(map[string]any{"dictionary": l, "entries": out})
+			return
+		}
 	}
 	say(map[string]any{"entries": []int{}})
 }

@@ -66,8 +66,7 @@ Item {
         }
         installed = found;
     }
-    // The dictionary in the target language, then the English one
-    function usable() { return [cfg.to, "en"].filter(function(l, i, a) { return a.indexOf(l) === i && !!installed[l]; }); }
+    function usable() { return installed[cfg.to] ? [cfg.to] : []; }
     function load() {
         var c = JSON.parse(JSON.stringify(defaults)), s = {};
         try { s = JSON.parse(readFile("settings.json")) || {}; } catch (e) { s = {}; }
@@ -157,6 +156,11 @@ Item {
     function skip(text, note) { if (note) notes = notes.concat([note]); next(text); }
     function next(text) {
         if (!queue.length) {
+            // Nothing in the target language: better the English dictionary than nothing
+            if (mode === "dictionary" && cfg.to !== "en" && installed.en && cfg.off.indexOf("offline") < 0 && server.item) {
+                var en = found("en", text);
+                if (en.length) return show(entriesHtml(en), "Wiktionary in English, offline (CC BY-SA)");
+            }
             body = "No result." + (notes.length ? "<br><br>" + esc(notes.join(" · ")) : "");
             return;
         }
@@ -225,7 +229,7 @@ Item {
     }
     function entriesHtml(list) {
         return list.map(function(e) {
-            var h = "<b>" + esc(e.lang) + "</b> · <i>" + esc(e.pos) + "</i>" + (e.ipa ? " &nbsp; " + esc(e.ipa) : "");
+            var h = (e.base ? "→ <b>" + esc(e.w) + "</b> · " : "") + "<b>" + esc(e.lang) + "</b> · <i>" + esc(e.pos) + "</i>" + (e.ipa ? " &nbsp; " + esc(e.ipa) : "");
             if (e.forms) h += "<br>" + esc(e.forms);
             e.senses.forEach(function(s, i) {
                 h += "<br>" + (i + 1) + ". " + esc(s[0]);
@@ -234,10 +238,13 @@ Item {
             return h + (e.etym ? "<br>" + esc(readable(e.etym)) : "");
         }).join("<br><br>");
     }
+    function found(lang, text) {
+        return server.item.lookup(local(packs), lang, cfg.from, forms(text)).filter(function(e) { return e.senses && e.senses.length; })
+            .map(function(e) { e.lang = e.name; return e; });
+    }
     function offline(text) {
-        var l = usable();
-        if (!l.length || !server.item) return skip(text, "Offline: not downloaded");
-        var list = server.item.lookup(local(packs), l.join(","), cfg.from, forms(text)).map(function(e) { e.lang = e.name; return e; });
+        if (!usable().length || !server.item) return skip(text, "Offline: " + langName(cfg.to) + " not downloaded");
+        var list = found(cfg.to, text);
         if (!list.length) return skip(text, "Offline: word not found");
         show(entriesHtml(list), "Wiktionary, offline (CC BY-SA)");
     }
@@ -245,17 +252,36 @@ Item {
     readonly property var agent: ({ "Api-User-Agent": "RemarkableDictionary (https://github.com/Verandi/RemarkableDictionary)" })
     function wiki(text) {
         if (text.split(" ").length > 5) return skip(text, "Online: too many words, use Translate");
+        // The word in the target language comes first, then what Wiktionary says
+        var w = forms(text), word = w[w.length - 1];
+        request("GET", "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=" + cfg.from + "&tl=" + cfg.to
+            + "&q=" + encodeURIComponent(word), {}, "", 8000, function(st, j) {
+            var t = "";
+            if (st === 200 && j instanceof Array && j[0] instanceof Array)
+                j[0].forEach(function(r) { if (r && typeof r[0] === "string") t += r[0]; });
+            t = t.trim();
+            wordNow = t && t.toLowerCase() !== word.toLowerCase() ? t : "";
+            wikiPage(text);
+        });
+    }
+    property string wordNow: ""
+    function showWiki(html, from) {
+        show((wordNow ? "<b>" + esc(wordNow) + "</b>" + (html ? "<br><br>" : "") : "") + html,
+             (html ? from : "") + (wordNow ? (html ? ", " : "") + "Google Translate" : ""));
+    }
+    function wikiPage(text) {
         if (cfg.to === "en") return wikiEn(text, forms(text), 0);
         request("GET", "https://" + cfg.to + ".wiktionary.org/w/api.php?action=query&format=json&prop=extracts&explaintext=1&redirects=1&titles="
             + encodeURIComponent(forms(text).join("|")) + "&exlimit=1", agent, "", 12000, function(st, j) {
-            if (st === 0 || st === -1) return skip(text, "Online: " + why(st));
+            if ((st === 0 || st === -1) && !wordNow) return skip(text, "Online: " + why(st));
             var pages = j && j.query && j.query.pages || {}, best = "", want = forms(text), rank = 99;
             for (var k in pages) {
                 var r = want.indexOf(pages[k].title);
                 if (pages[k].extract && (r < 0 ? 50 : r) < rank) { best = pages[k].extract; rank = r < 0 ? 50 : r; }
             }
             var html = wikiText(best);
-            if (html) return show(html, "Wiktionary (" + langName(cfg.to) + ")");
+            if (html) return showWiki(html, "Wiktionary (" + langName(cfg.to) + ")");
+            if (wordNow) return showWiki("", "");
             wikiEn(text, want, 0);
         });
     }
@@ -274,7 +300,7 @@ Item {
         return n ? out.join("<br><br>") : "";
     }
     function wikiEn(text, c, i) {
-        if (i >= c.length) return skip(text, "Online: word not found");
+        if (i >= c.length) return wordNow ? showWiki("", "") : skip(text, "Online: word not found");
         request("GET", "https://en.wiktionary.org/api/rest_v1/page/definition/" + encodeURIComponent(c[i].replace(/ /g, "_")),
             agent, "", 12000, function(st, j) {
             if (st === 0 || st === -1 || st === 429 || st >= 500) return skip(text, "Online: " + why(st));
@@ -290,7 +316,7 @@ Item {
                     if (ss.length) list.push({ lang: e.language || k, pos: String(e.partOfSpeech || "").toLowerCase(), senses: ss });
                 });
             });
-            if (list.length) show(entriesHtml(list), "Wiktionary (English)"); else wikiEn(text, c, i + 1);
+            if (list.length) showWiki(entriesHtml(list), "Wiktionary (English)"); else wikiEn(text, c, i + 1);
         });
     }
 
@@ -353,7 +379,7 @@ Item {
     function startDownload() {
         getNote = ""; getDone = 0; getTotal = 0; getLang = cfg.to;
         // The address can be changed for tests or for one's own copies
-        var url = readFile("dictionaries.url").trim() || "https://github.com/Verandi/RemarkableDictionary/releases/download/dictionaries";
+        var url = readFile("dictionaries.url").trim() || "https://github.com/Verandi/RemarkableDictionary/releases/download/dictionaries-2";
         if (server.item && server.item.startDownload(url, cfg.to, local(packs))) getState = "progress";
         else { getState = "error"; getNote = "Could not start: it needs the qt-command-executor extension."; }
     }
@@ -363,6 +389,7 @@ Item {
         if (getting) return getTotal ? mb(getDone) + " of " + mb(getTotal) + "  (" + Math.floor(getDone * 100 / getTotal) + "%)" : "Connecting…";
         if (getNote && getLang === cfg.to) return getNote;
         var p = installed[cfg.to];
+        if (p && p.format !== 2) return "A better version is available: download it again.";
         return p ? "Downloaded: " + p.words.toLocaleString(Qt.locale("en_US"), "f", 0) + " words, " + mb(p.size) + ", " + p.date : "Not downloaded.";
     }
 

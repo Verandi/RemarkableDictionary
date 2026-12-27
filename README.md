@@ -46,11 +46,13 @@ Select some text in a PDF or EPUB. The menu has three new buttons: **Translate**
 |---|---|---|---|
 | **Claude** | ✅ | ✅ | Wi-Fi and an [API key](https://console.anthropic.com), which is paid by use |
 | **Offline** | ✅ | – | A downloaded dictionary |
-| **Online** | ✅ Wiktionary | ✅ Google Translate, then MyMemory | Wi-Fi |
+| **Online** | ✅ Google Translate and Wiktionary | ✅ Google Translate, then MyMemory | Wi-Fi |
 
 ### Offline dictionaries
 
-Choose the target language and tap **Download**. Each language is a separate file, from 12 to 126 MB, and stays on the tablet when you switch to another. **Download again** replaces it with the current one.
+Choose the target language and tap **Download**. Each language is a separate file, from 25 to 148 MB, and stays on the tablet when you switch to another. **Download again** replaces it with the current one.
+
+Plurals, feminines and conjugated verbs lead to their base word: look up *toutes* and you get the meaning of *tout*. If you always read in the same language, choose it as the source language: with **Auto**, a word that exists in several languages shows them all.
 
 | Downloading | Looking a word up offline |
 |:---:|:---:|
@@ -66,7 +68,7 @@ The page closes after the key is saved, after five wrong codes, or after five mi
 
 ### Privacy
 
-The text you select is sent only to the source that answers, and to any that were tried before it: Anthropic for Claude, and Wiktionary, Google or MyMemory for Online. Offline sends nothing. The Google Translate address used here isn't an official service and could stop working.
+The text you select is sent only to the source that answers, and to any that were tried before it: Anthropic for Claude, and Google, Wiktionary or MyMemory for Online. Offline sends nothing. The Google Translate address used here isn't an official service and could stop working.
 
 ---
 
@@ -191,8 +193,10 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o ../
 go build -o ../builddict ./builddict
 ```
 
+The comment at the top of `src/builddict/main.go` lists the files it needs.
+
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The [dictionaries](https://github.com/Verandi/RemarkableDictionary/releases/tag/dictionaries) are from Wiktionary and are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The page in the screenshots is from *Le comte de Monte-Cristo* by Alexandre Dumas, in the public domain.
+The code is under the [MIT licence](LICENSE). The [dictionaries](https://github.com/Verandi/RemarkableDictionary/releases/tag/dictionaries-2) are from Wiktionary and are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The page in the screenshots is from *Le comte de Monte-Cristo* by Alexandre Dumas, in the public domain.
 
 reMarkable, Claude, Google Translate and Wiktionary are trademarks of their owners, who aren't involved in this project.
