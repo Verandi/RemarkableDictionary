@@ -1,0 +1,429 @@
+; dictionaryEnglish-keyless.qmd, for reMarkable OS 3.29.1.0. Install it on
+; the tablet as dictionaryEnglish.qmd, in place of the Claude API version.
+;
+; Adds Translate and Dictionary to the selection menu for a PDF's or
+; EPUB's own text, like dictionaryEnglish.qmd, but needs no API key and no account:
+;
+;   Dictionary  First an offline copy of Wiktionary in
+;               /home/root/.local/share/remarkable-dictionary/ (built by
+;               tools/build_offline_dictionary.py), then Wiktionary's free REST
+;               API (en.wiktionary.org) for anything it doesn't have. English and
+;               French senses come first, so a French word shows its English
+;               meaning. Tries the word as selected, then lower case, then
+;               without a French elision (l', d', qu'...). Online, if Wiktionary
+;               refuses the request, falls back to the Free Dictionary API
+;               (api.dictionaryapi.dev, English only).
+;   Translate   Google Translate's keyless web endpoint (translate.googleapis.com,
+;               client=gtx, as browser extensions use), which detects the
+;               language: English is translated into French, anything else
+;               into English. If Google refuses, falls back to MyMemory's free
+;               anonymous API (api.mymemory.translated.net, about 5000
+;               characters a day; it keeps what it translates in its memory).
+;
+; Translate needs Wi-Fi, and so does Dictionary for words it doesn't have
+; offline; what goes online is sent to those services.
+; Debug lines go to the journal with the prefix "[dict]".
+
+AFFECT [[12259112214001761982]]
+TRAVERSE ?#[[10742505294233132260]]
+LOCATE AFTER ALL
+INSERT {
+    ~&425121728314878811&~.~&16765000136167945189&~.~&7081261925573&~ {
+        ~&5972374&~: glyphTranslate
+        ~&481641799955318521&~: ~&5971598&~.~&233696851602406&~
+        ~&6504337259&~: ~&10742505294233132260&~.~&6504337259&~
+        ~&8399601734642709923&~: ~&"15094524446771849602&~
+        ~&6504315758&~: "Translate"
+        ~&254542236275632405&~: {
+            var _nb = ~&8042775487372731173&~;
+            var _mt = ~&16233397387354133199&~;
+            var _h = ~&6504254477&~;
+            var raw = String(~&16536305558369206583&~ || "");
+            ~&233724020023100&~.log("[dict] translate: " + raw);
+
+            function say(text, sticky) {
+                if (sticky) {
+                    _nb.~&16299287846731412336&~ = {
+                        ~&233736549263054&~: text,
+                        ~&7082453764199&~: "Close",
+                        onClicked: (function(_n, _t) {
+                            return function() { _t.~&6504295855&~(); _n.~&1005189986693850405&~ = false; };
+                        })(_nb, _mt)
+                    };
+                    _nb.~&1005189986693850405&~ = true;
+                    _mt.~&6504295855&~();
+                } else {
+                    _nb.~&1005189986693850405&~ = false;
+                    _nb.~&16299287846731412336&~ = { ~&233736549263054&~: text };
+                    _mt.~&233743006639214&~();
+                }
+            }
+            var closed = false;
+            function finish(text, sticky) {
+                if (!closed) { closed = true; _h.~&214622501183&~(); }
+                ~&233724020023100&~.log("[dict] " + text);
+                say(text, sticky);
+            }
+            function plain(html) {
+                return String(html)
+                    .replace(/<[^>]*>/g, "")
+                    .replace(/&nbsp;|&#160;/g, " ")
+                    .replace(/&quot;/g, "\u0022")
+                    .replace(/&#0?39;|&apos;/g, "\u0027")
+                    .replace(/&lt;/g, "<")
+                    .replace(/&gt;/g, ">")
+                    .replace(/&#(\d+);/g, function(m, n) { return String.fromCharCode(Number(n)); })
+                    .replace(/&amp;/g, "&")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+            function get(url, headers, done) {
+                var xhr = new XMLHttpRequest();
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState !== XMLHttpRequest.DONE) return;
+                    var body = null;
+                    try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+                    ~&233724020023100&~.log("[dict] " + xhr.status + " " + url);
+                    done(xhr.status, body);
+                };
+                xhr.open("GET", url);
+                for (var k in headers) xhr.setRequestHeader(k, headers[k]);
+                xhr.send();
+            }
+            function bytes(s) { return encodeURIComponent(s).replace(/%[0-9A-F]{2}/gi, "x").length; }
+
+            _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Translating\u2026" };
+            _nb.~&1005189986693850405&~ = true;
+            _mt.~&233743006639214&~();
+            _h.~&8399151258996061234&~ = false;
+
+            var text = raw.replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ").trim();
+            if (!text) { finish("Select some text first.", false); return; }
+            function fit(s, n) {
+                var out = s.slice(0, n).replace(/[\uD800-\uDBFF]$/, "");
+                while (bytes(out) > n) out = out.slice(0, -1).replace(/[\uD800-\uDBFF]$/, "");
+                return out;
+            }
+            var GT = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=";
+            var MM = "https://api.mymemory.translated.net/get";
+            var qLong = fit(text, 1800);
+            var qShort = fit(text, 480);
+            function done(from, to, said, q) {
+                if (said.length > 600) said = said.slice(0, 600).replace(/\s+\S*$/, "") + "\u2026";
+                finish(from + " \u2192 " + to + ": " + said + (q.length < text.length ? " (first part only)" : ""), true);
+            }
+            function google(to) {
+                get(GT + to + "&q=" + encodeURIComponent(qLong), {}, function(status, body) {
+                    if (status === 0) { finish("Network error. Check your Wi-Fi connection.", false); return; }
+                    var said = "";
+                    if (status === 200 && body instanceof Array && body[0] instanceof Array) {
+                        var parts = body[0];
+                        for (var i = 0; i < parts.length; i++) {
+                            var part = parts[i];
+                            if (part && typeof part[0] === "string") said += part[0];
+                        }
+                    }
+                    said = said.trim();
+                    if (!said) { memory(to === "fr" ? "en|fr" : "Autodetect|en"); return; }
+                    var from = String(body[2] || "?");
+                    if (from === "en" && to === "en") { google("fr"); return; }
+                    done(from, to, said, qLong);
+                });
+            }
+            function memory(pair) {
+                get(MM + "?q=" + encodeURIComponent(qShort) + "&langpair=" + encodeURIComponent(pair), {}, function(status, body) {
+                    if (status === 0) { finish("Network error. Check your Wi-Fi connection.", false); return; }
+                    if (!body || !body.responseData) { finish("Translation services unavailable (" + status + ").", false); return; }
+                    if (body.quotaFinished) { finish("Today\u2019s free translation allowance is used up. Try again tomorrow.", false); return; }
+                    var st = String(body.responseStatus);
+                    var said = plain(body.responseData.translatedText || "");
+                    var why = said + " " + (body.responseDetails || "");
+                    if (st === "403" && /DISTINCT LANGUAGES/i.test(why) && pair !== "en|fr") { memory("en|fr"); return; }
+                    if (st !== "200" || !said) { finish("Translation service error: " + (body.responseDetails || st), false); return; }
+                    done(body.responseData.detectedLanguage || pair.split("|")[0], pair.split("|")[1], said, qShort);
+                });
+            }
+            google("en");
+        }
+    }
+
+    ~&425121728314878811&~.~&16765000136167945189&~.~&7081261925573&~ {
+        ~&5972374&~: glyphDictionary
+        ~&481641799955318521&~: ~&5971598&~.~&233696851602406&~
+        ~&6504337259&~: ~&10742505294233132260&~.~&6504337259&~
+        ~&8399601734642709923&~: ~&"15094524446771849602&~
+        ~&6504315758&~: "Dictionary"
+        ~&254542236275632405&~: {
+            var _nb = ~&8042775487372731173&~;
+            var _mt = ~&16233397387354133199&~;
+            var _h = ~&6504254477&~;
+            var raw = String(~&16536305558369206583&~ || "");
+            var LANGS = ["en", "fr"];
+            var WIKT = "https://en.wiktionary.org/api/rest_v1/page/definition/";
+            var FREE = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+            var HDRS = { "Api-User-Agent": "RemarkableDictionary-keyless (https://github.com/Verandi/RemarkableDictionary)" };
+            var LIMIT = 280;
+            var DICT = "file:///home/root/.local/share/remarkable-dictionary/";
+            var NAMES = { en: "English", fr: "French" };
+            var top = null;
+            try { top = glyphDictionary; while (top.parent) top = top.parent; } catch (e) { top = null; }
+            ~&233724020023100&~.log("[dict] define: " + raw);
+
+            function say(text, sticky) {
+                if (sticky) {
+                    _nb.~&16299287846731412336&~ = {
+                        ~&233736549263054&~: text,
+                        ~&7082453764199&~: "Close",
+                        onClicked: (function(_n, _t) {
+                            return function() { _t.~&6504295855&~(); _n.~&1005189986693850405&~ = false; };
+                        })(_nb, _mt)
+                    };
+                    _nb.~&1005189986693850405&~ = true;
+                    _mt.~&6504295855&~();
+                } else {
+                    _nb.~&1005189986693850405&~ = false;
+                    _nb.~&16299287846731412336&~ = { ~&233736549263054&~: text };
+                    _mt.~&233743006639214&~();
+                }
+            }
+            var closed = false;
+            function finish(text, sticky) {
+                if (!closed) { closed = true; _h.~&214622501183&~(); }
+                ~&233724020023100&~.log("[dict] " + text);
+                say(text, sticky);
+            }
+            function plain(html) {
+                return String(html)
+                    .replace(/<[^>]*>/g, "")
+                    .replace(/&nbsp;|&#160;/g, " ")
+                    .replace(/&quot;/g, "\u0022")
+                    .replace(/&#0?39;|&apos;/g, "\u0027")
+                    .replace(/&lt;/g, "<")
+                    .replace(/&gt;/g, ">")
+                    .replace(/&#(\d+);/g, function(m, n) { return String.fromCharCode(Number(n)); })
+                    .replace(/&amp;/g, "&")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+            function get(url, headers, done) {
+                var xhr = new XMLHttpRequest();
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState !== XMLHttpRequest.DONE) return;
+                    var body = null;
+                    try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+                    ~&233724020023100&~.log("[dict] " + xhr.status + " " + url);
+                    done(xhr.status, body);
+                };
+                xhr.open("GET", url);
+                for (var k in headers) xhr.setRequestHeader(k, headers[k]);
+                xhr.send();
+            }
+            function cut(s, n) {
+                return s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "\u2026";
+            }
+            function shard(key) {
+                var h = 0x811c9dc5;
+                for (var i = 0; i < key.length; i++) {
+                    h ^= key.charCodeAt(i);
+                    h = Math.imul(h, 0x01000193) >>> 0;
+                }
+                return ("000" + (h % 65536).toString(16)).slice(-4);
+            }
+            function item(lang, pos, list, ipa, forms, etym) {
+                return { lang: lang, pos: pos, def: list[0][0], senses: list, ipa: ipa || "", forms: forms || "", etym: etym || "" };
+            }
+            function local(w) {
+                var name = shard(w.toLowerCase());
+                var comp = Qt.createComponent(DICT + name.slice(0, 2) + "/" + name + ".qml");
+                if (comp.status !== Component.Ready) {
+                    ~&233724020023100&~.log("[dict] no offline dictionary: " + comp.errorString());
+                    return null;
+                }
+                var obj = comp.createObject(null);
+                if (!obj) return null;
+                var out = [];
+                if (Object.prototype.hasOwnProperty.call(obj.d, w)) {
+                    var rows = obj.d[w];
+                    for (var i = 0; i < rows.length; i++) {
+                        var row = rows[i];
+                        var code = row[0];
+                        out.push(item(NAMES[code] || code, row[1], row[5], row[2], row[3], row[4]));
+                    }
+                }
+                obj.destroy();
+                return out;
+            }
+            function senses(body) {
+                var keys = [], out = [], i, j, d, k;
+                for (i = 0; i < LANGS.length; i++) {
+                    var code = LANGS[i];
+                    if (body[code]) keys.push(code);
+                }
+                if (!keys.length) {
+                    for (k in body) keys.push(k);
+                    keys = keys.slice(0, 2);
+                }
+                for (i = 0; i < keys.length; i++) {
+                    var key = keys[i];
+                    var entries = body[key];
+                    if (!(entries instanceof Array)) continue;
+                    for (j = 0; j < entries.length; j++) {
+                        var entry = entries[j];
+                        var defs = entry.definitions || [];
+                        var list = [];
+                        for (d = 0; d < defs.length && list.length < 12; d++) {
+                            var t = plain(defs[d].definition || "");
+                            if (!t) continue;
+                            var exs = [], e, x;
+                            var pe = defs[d].parsedExamples || [];
+                            for (e = 0; e < pe.length && exs.length < 2; e++) {
+                                x = plain(pe[e].example || "");
+                                if (x) exs.push(pe[e].translation ? [x, plain(pe[e].translation)] : [x]);
+                            }
+                            var ex = defs[d].examples || [];
+                            for (e = 0; e < ex.length && !pe.length && exs.length < 2; e++) {
+                                x = plain(ex[e] || "");
+                                if (x) exs.push([x]);
+                            }
+                            list.push(exs.length ? [t, exs] : [t]);
+                        }
+                        if (list.length) out.push(item(entry.language || key, String(entry.partOfSpeech || "").toLowerCase(), list));
+                    }
+                }
+                return out;
+            }
+            function format(head, list) {
+                var langs = [], chosen = [], extra = [], i;
+                for (i = 0; i < list.length; i++) {
+                    var p = list[i];
+                    if (langs.indexOf(p.lang) < 0) { langs.push(p.lang); chosen.push(p); }
+                    else if (!extra.some(function(x) { return x.lang === p.lang; })) extra.push(p);
+                }
+                function render(items) {
+                    var s = head;
+                    for (var a = 0; a < langs.length; a++) {
+                        var lang = langs[a];
+                        var mine = items.filter(function(x) { return x.lang === lang; });
+                        for (var b = 0; b < mine.length; b++) {
+                            var item = mine[b];
+                            s += (b === 0 ? " \u00b7 " + lang + ", " : "; ") + item.pos + ": " + cut(item.def, 120);
+                        }
+                    }
+                    return s;
+                }
+                var out = render(chosen);
+                for (i = 0; i < extra.length; i++) {
+                    var longer = render(chosen.concat(extra.slice(0, i + 1)));
+                    if (longer.length > LIMIT) break;
+                    out = longer;
+                }
+                return out;
+            }
+            function openPanel(head, list) {
+                if (!top) return false;
+                var comp = Qt.createComponent(DICT + "Panel.qml");
+                if (comp.status !== Component.Ready) {
+                    ~&233724020023100&~.log("[dict] no panel: " + comp.errorString());
+                    return false;
+                }
+                var obj = comp.createObject(top, { word: head, entries: list });
+                if (!obj) {
+                    ~&233724020023100&~.log("[dict] panel failed: " + comp.errorString());
+                    return false;
+                }
+                if (!closed) { closed = true; _h.~&214622501183&~(); }
+                _nb.~&1005189986693850405&~ = false;
+                _mt.~&233743006639214&~();
+                ~&233724020023100&~.log("[dict] panel: " + head + ", " + list.length + " entries");
+                return true;
+            }
+            function show(head, list) {
+                if (!openPanel(head, list)) finish(format(head, list), true);
+            }
+
+            _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "Looking up\u2026" };
+            _nb.~&1005189986693850405&~ = true;
+            _mt.~&233743006639214&~();
+            _h.~&8399151258996061234&~ = false;
+
+            var PUNCT = "[\\s\\u0022\\u0027\\u00ab\\u00bb\\u201c\\u201d\\u201e\\u2018\\u2019.,;:!?\\u00a1\\u00bf\\u2026\\u2013\\u2014()\\-]+";
+            var EDGES = new RegExp("^" + PUNCT + "|" + PUNCT + "$", "g");
+            var ELIDE = /^(?:qu|jusqu|lorsqu|puisqu|quoiqu|[cdjlmnst])\u0027(.+)$/i;
+            var text = raw.replace(/-\s*\n\s*/g, "").replace(/\s+/g, " ").trim();
+            var word = text.replace(/\u2019/g, "\u0027").replace(EDGES, "");
+            if (!word) { finish("Select a word first.", false); return; }
+            if (word.split(" ").length > 5) { finish("Dictionary looks up a word or a short phrase. Try Translate.", false); return; }
+
+            var cands = [];
+            function add(w) { if (w && cands.indexOf(w) < 0) cands.push(w); }
+            add(word);
+            add(word.toLowerCase());
+            var el = ELIDE.exec(word);
+            if (el) { add(el[1]); add(el[1].toLowerCase()); }
+            add(raw.replace(/-\s*\n\s*/g, "-").replace(/\s+/g, " ").trim().replace(/\u2019/g, "\u0027").replace(EDGES, ""));
+
+            function fallback(c) {
+                get(FREE + encodeURIComponent(c.toLowerCase()), {}, function(status, body) {
+                    if (status === 0) { finish(offlineMiss ? "No entry for \u201c" + word + "\u201d offline, and no network to look online." : "Network error. Check your Wi-Fi connection.", false); return; }
+                    var list = [];
+                    if (status === 200 && body instanceof Array) {
+                        for (var i = 0; i < body.length; i++) {
+                            var ms = body[i].meanings || [];
+                            for (var j = 0; j < ms.length; j++) {
+                                var ds = ms[j].definitions || [], got = [];
+                                for (var k = 0; k < ds.length && got.length < 12; k++) {
+                                    if (!ds[k].definition) continue;
+                                    var pair = [plain(ds[k].definition)];
+                                    if (ds[k].example) { var exl = []; exl.push([plain(ds[k].example)]); pair.push(exl); }
+                                    got.push(pair);
+                                }
+                                if (got.length) list.push(item("English", String(ms[j].partOfSpeech || ""), got));
+                            }
+                        }
+                    }
+                    if (list.length) show(c, list);
+                    else finish("No entry for \u201c" + c + "\u201d.", true);
+                });
+            }
+            var proper = [];
+            var next = 0;
+            function lookup() {
+                if (next >= cands.length) {
+                    if (proper.length) show(word, proper);
+                    else finish("No entry for \u201c" + word + "\u201d in Wiktionary.", true);
+                    return;
+                }
+                var c = cands[next++];
+                get(WIKT + encodeURIComponent(c.replace(/ /g, "_")), HDRS, function(status, body) {
+                    if (status === 0) { finish(offlineMiss ? "No entry for \u201c" + word + "\u201d offline, and no network to look online." : "Network error. Check your Wi-Fi connection.", false); return; }
+                    if (status === 403 || status === 429 || status >= 500) { fallback(c); return; }
+                    var list = (status === 200 && body) ? senses(body) : [];
+                    if (!list.length) { lookup(); return; }
+                    var common = list.filter(function(x) { return x.pos !== "proper noun"; });
+                    if (!common.length && next < cands.length) { proper = list; lookup(); return; }
+                    show(c, common.length ? list.concat(proper) : list);
+                });
+            }
+            var offlineMiss = false;
+            function offline() {
+                var held = [];
+                for (var i = 0; i < cands.length; i++) {
+                    var list = local(cands[i]);
+                    if (list === null) return false;
+                    if (!list.length) continue;
+                    var common = list.filter(function(x) { return x.pos !== "proper noun"; });
+                    if (!common.length && i < cands.length - 1) { if (!held.length) held = list; continue; }
+                    show(cands[i], common.length ? list.concat(held) : list);
+                    return true;
+                }
+                if (held.length) { show(word, held); return true; }
+                offlineMiss = true;
+                return false;
+            }
+            if (!offline()) lookup();
+        }
+    }
+
+}
+END TRAVERSE
+END AFFECT
