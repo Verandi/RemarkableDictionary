@@ -40,6 +40,7 @@ Select some text in a PDF or EPUB. The menu has three new buttons: **Translate**
 - **Languages:** Italian, English, French, German, Spanish and Portuguese. The source language can be detected automatically.
 - **Second language:** Translate puts text that is already in the target language into this one instead. With English as the target and French as the second language, French text becomes English and English text becomes French, so you can read both without changing the settings. **None** keeps everything in the target language.
 - **Source order:** if the first source has no answer, the next one is tried. Any source can be turned off.
+- **Word list:** when it is on, every word you look up with Dictionary is added to `words.tsv` in `/home/root/.config/remarkable-dictionary/`, with the date, its language and its first meaning (tab-separated, so it opens in a spreadsheet). **Show list** shows the words on the tablet, newest first, and saves the settings first. The list stays on the tablet. It is off until you turn it on.
 - **Prompts:** you can rewrite what Claude is asked. `{language}` becomes the target language.
 - **Save & close** keeps your changes, and so does tapping outside the window. **Ignore** discards them.
 

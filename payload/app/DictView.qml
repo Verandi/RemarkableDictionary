@@ -22,7 +22,7 @@ Item {
         ["de", "German"], ["es", "Spanish"], ["pt", "Portuguese"]]
     readonly property var names: ({ claude: "Claude", offline: "Offline", online: "Online" })
     readonly property var defaults: ({
-        from: "auto", to: "it", second: "", order: ["claude", "offline", "online"], off: [],
+        from: "auto", to: "it", second: "", order: ["claude", "offline", "online"], off: [], history: false,
         promptTranslate: "Translate this text into {language}, like an expert translator. Reply only with the translation, written in {language}.",
         promptDictionary: "Give the meaning of this word or phrase. Write the whole reply in {language}, whatever the language of the word. Use 300 characters at most, like a simple dictionary, and add the etymology and any curiosities." })
     property var cfg: JSON.parse(JSON.stringify(defaults))
@@ -159,9 +159,10 @@ Item {
             // Nothing in the target language: better the English dictionary than nothing
             if (mode === "dictionary" && cfg.to !== "en" && installed.en && cfg.off.indexOf("offline") < 0 && server.item) {
                 var en = found("en", text);
-                if (en.length) return show(entriesHtml(en), "Wiktionary in English, offline (CC BY-SA)");
+                if (en.length) return show(entriesHtml(en), "Wiktionary in English, offline (CC BY-SA)", en);
             }
             body = "No result." + (notes.length ? "<br><br>" + esc(notes.join(" · ")) : "");
+            if (mode === "dictionary") remember(text, null, "");
             return;
         }
         var q = queue.slice(), s = q.shift(); queue = q;
@@ -169,11 +170,54 @@ Item {
         if (s === "offline") return mode === "translate" ? skip(text, "") : offline(text);
         return mode === "translate" ? google(text) : wiki(text);
     }
-    function show(html, from) {
+    function show(html, from, list) {
         body = html;
         credit = from + (notes.length ? " (" + notes.join(" · ") + ")" : "");
         flick.contentY = 0;
         log("result from " + from);
+        if (mode === "dictionary") remember(title, list, from);
+    }
+
+    // ---- word list: each Dictionary lookup, kept in words.tsv on the tablet if turned on
+    function oneLine(s, n) { return String(s || "").replace(/\s+/g, " ").trim().slice(0, n || 200); }
+    function remember(word, list, from) {
+        if (!cfg.history || !word) return;
+        var d = new Date(), off = -d.getTimezoneOffset();
+        function two(n) { return (n < 10 ? "0" : "") + n; }
+        var when = Qt.formatDateTime(d, "yyyy-MM-ddTHH:mm") + (off < 0 ? "-" : "+") + two(Math.floor(Math.abs(off) / 60)) + ":" + two(Math.abs(off) % 60);
+        var e = list && list.length ? list[0] : null;
+        var line = [when, word, e ? e.lang : "", e && e.senses && e.senses.length ? e.senses[0][0] : "", from || "not found"]
+            .map(function(f) { return oneLine(f); }).join("\t");
+        var old = readFile("words.tsv");
+        if (!old) old = "date\tword\tlanguage\tmeaning\tsource\n";
+        else if (old.slice(-1) !== "\n") old += "\n";
+        try {   // asynchronous: Qt writes an empty file for a synchronous PUT
+            var x = new XMLHttpRequest();
+            x.open("PUT", conf + "words.tsv", true);
+            x.send(old + line + "\n");
+        } catch (err) { log("word list not saved: " + err); }
+    }
+    function showWords() {
+        keepPrompts(); save();
+        var rows = readFile("words.tsv").split("\n").slice(1).map(function(l) { return l.split("\t"); });
+        var seen = {}, out = [];
+        for (var i = rows.length - 1; i >= 0 && out.length < 500; i--) {
+            var k = String(rows[i][1] || "").toLowerCase();
+            if (!k) continue;
+            if (seen[k]) { seen[k].n++; continue; }
+            seen[k] = { r: rows[i], n: 1 };
+            out.push(seen[k]);
+        }
+        mode = "words";
+        title = "Words";
+        body = out.length ? out.map(function(o) {
+            var r = o.r;
+            return "<b>" + esc(r[1]) + "</b>" + (r[2] ? " &nbsp; <i>" + esc(r[2]) + "</i>" : "")
+                + " &nbsp; " + esc(String(r[0] || "").slice(0, 10)) + (o.n > 1 ? " &nbsp; ×" + o.n : "")
+                + (r[3] ? "<br>" + esc(r[3]) : "");
+        }).join("<br><br>") : "No words yet. Turn the word list on in Settings, then look words up with Dictionary.";
+        credit = out.length + (out.length === 1 ? " word" : " words") + ", newest first, from " + local(conf) + "words.tsv";
+        flick.contentY = 0;
     }
     function claude(text) {
         if (!apiKey) return skip(text, "Claude: no API key");
@@ -259,7 +303,7 @@ Item {
         if (!usable().length || !server.item) return skip(text, "Offline: " + langName(cfg.to) + " not downloaded");
         var list = found(cfg.to, text);
         if (!list.length) return skip(text, "Offline: word not found");
-        show(entriesHtml(list), "Wiktionary, offline (CC BY-SA)");
+        show(entriesHtml(list), "Wiktionary, offline (CC BY-SA)", list);
     }
     // Online: Wiktionary in the target language, then the English one
     readonly property var agent: ({ "Api-User-Agent": "RemarkableDictionary (https://github.com/Verandi/RemarkableDictionary)" })
@@ -278,9 +322,9 @@ Item {
         });
     }
     property string wordNow: ""
-    function showWiki(html, from) {
+    function showWiki(html, from, list) {
         show((wordNow ? "<b>" + esc(wordNow) + "</b>" + (html ? "<br><br>" : "") : "") + html,
-             (html ? from : "") + (wordNow ? (html ? ", " : "") + "Google Translate" : ""));
+             (html ? from : "") + (wordNow ? (html ? ", " : "") + "Google Translate" : ""), list);
     }
     function wikiPage(text) {
         if (cfg.to === "en") return wikiEn(text, forms(text), 0);
@@ -329,7 +373,7 @@ Item {
                     if (ss.length) list.push({ lang: e.language || k, pos: String(e.partOfSpeech || "").toLowerCase(), senses: ss });
                 });
             });
-            if (list.length) showWiki(entriesHtml(list), "Wiktionary (English)"); else wikiEn(text, c, i + 1);
+            if (list.length) showWiki(entriesHtml(list), "Wiktionary (English)", list); else wikiEn(text, c, i + 1);
         });
     }
 
@@ -588,6 +632,14 @@ Item {
                            text: "Keep Settings open. If the download stops, it resumes from where it was." }
                     Text { visible: Object.keys(app.installed).length > 0; width: parent.width; wrapMode: Text.Wrap; color: "black"; font.pixelSize: Math.round(app.u * 0.7)
                            text: "On this tablet: " + Object.keys(app.installed).map(function(l) { return app.langName(l); }).join(", ") + ". Switching language keeps them." }
+                    Head { text: "Word list" }
+                    Row {
+                        spacing: Math.round(app.u * 0.6)
+                        Btn { width: Math.round(app.u * 3.4); on: app.cfg.history; label: on ? "On" : "Off"; onTapped: app.set("history", !app.cfg.history) }
+                        Btn { label: "Show list"; onTapped: app.showWords() }
+                    }
+                    Text { width: parent.width; wrapMode: Text.Wrap; color: "black"; font.pixelSize: Math.round(app.u * 0.7)
+                           text: "Keeps each word you look up with Dictionary, with the date and its first meaning, in words.tsv on the tablet. Nothing is sent anywhere." }
                     Head { id: keyHead; text: "Claude API key" }
                     Row {
                         spacing: Math.round(app.u * 0.6)
