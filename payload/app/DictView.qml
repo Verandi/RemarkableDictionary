@@ -22,7 +22,7 @@ Item {
         ["de", "German"], ["es", "Spanish"], ["pt", "Portuguese"]]
     readonly property var names: ({ claude: "Claude", offline: "Offline", online: "Online" })
     readonly property var defaults: ({
-        from: "auto", to: "it", order: ["claude", "offline", "online"], off: [],
+        from: "auto", to: "it", second: "", order: ["claude", "offline", "online"], off: [],
         promptTranslate: "Translate this text into {language}, like an expert translator. Reply only with the translation, written in {language}.",
         promptDictionary: "Give the meaning of this word or phrase. Write the whole reply in {language}, whatever the language of the word. Use 300 characters at most, like a simple dictionary, and add the etymology and any curiosities." })
     property var cfg: JSON.parse(JSON.stringify(defaults))
@@ -174,7 +174,9 @@ Item {
     function claude(text) {
         if (!apiKey) return skip(text, "Claude: no API key");
         var p = (mode === "translate" ? cfg.promptTranslate : cfg.promptDictionary).replace(/\{(?:language|lingua)\}/g, langName(cfg.to));
-        p += " Always reply in " + langName(cfg.to) + ".";
+        var two = mode === "translate" ? secondLang() : "";
+        if (two) p += " But if the text is already in " + langName(cfg.to) + ", translate it into " + langName(two) + " instead, and reply in " + langName(two) + ".";
+        else p += " Always reply in " + langName(cfg.to) + ".";
         if (cfg.from !== "auto") p += " The source language is: " + langName(cfg.from) + ".";
         request("POST", "https://api.anthropic.com/v1/messages",
             { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
@@ -188,26 +190,37 @@ Item {
                 show(t, "Claude");
             });
     }
+    // Translate puts text that is already in the target language into this one, if set
+    function secondLang() { return cfg.second && cfg.second !== cfg.to ? cfg.second : ""; }
     function google(text) {
         var q = text.slice(0, 1800);
         while (encodeURIComponent(q).length > 6000) q = q.slice(0, -50);
         q = q.replace(/[\uD800-\uDBFF]$/, "");
-        request("GET", "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=" + cfg.from + "&tl=" + cfg.to
-            + "&q=" + encodeURIComponent(q), {}, "", 12000, function(st, j) {
-            var t = "";
-            if (st === 200 && j instanceof Array && j[0] instanceof Array)
-                j[0].forEach(function(r) { if (r && typeof r[0] === "string") t += r[0]; });
-            if (!t.trim()) return memory(text, st);
-            show(esc(t.trim()) + (q.length < text.length ? "<br><br><i>(first part only)</i>" : ""), "Google Translate");
-        });
+        var two = secondLang();
+        function ask(tl) {
+            request("GET", "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=" + cfg.from + "&tl=" + tl
+                + "&q=" + encodeURIComponent(q), {}, "", 12000, function(st, j) {
+                var t = "";
+                if (st === 200 && j instanceof Array && j[0] instanceof Array)
+                    j[0].forEach(function(r) { if (r && typeof r[0] === "string") t += r[0]; });
+                // Google says which language the text is in
+                var was = st === 200 && j instanceof Array && typeof j[2] === "string" ? j[2].split("-")[0] : "";
+                if (two && tl === cfg.to && was === cfg.to) return ask(two);
+                if (!t.trim()) return tl === two ? memory(text, st, cfg.to, two) : memory(text, st, cfg.from, cfg.to);
+                show(esc(t.trim()) + (q.length < text.length ? "<br><br><i>(first part only)</i>" : ""),
+                     tl === two ? "Google Translate, into " + langName(two) : "Google Translate");
+            });
+        }
+        ask(two && cfg.from === cfg.to ? two : cfg.to);
     }
-    function memory(text, before) {
+    function memory(text, before, from, to) {
         var q = text.slice(0, 450);
         request("GET", "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(q) + "&langpair="
-            + encodeURIComponent((cfg.from === "auto" ? "Autodetect" : cfg.from) + "|" + cfg.to), {}, "", 12000, function(st, j) {
+            + encodeURIComponent((from === "auto" ? "Autodetect" : from) + "|" + to), {}, "", 12000, function(st, j) {
             var t = j && String(j.responseStatus) === "200" && j.responseData ? plain(j.responseData.translatedText) : "";
             if (!t) return skip(text, "Online: " + why(before === 200 ? st : before));
-            show(esc(t) + (q.length < text.length ? "<br><br><i>(first part only)</i>" : ""), "MyMemory");
+            show(esc(t) + (q.length < text.length ? "<br><br><i>(first part only)</i>" : ""),
+                 to === cfg.to ? "MyMemory" : "MyMemory, into " + langName(to));
         });
     }
     function forms(w) {
@@ -499,6 +512,14 @@ Item {
                         Repeater { model: app.langs.slice(1)
                             Btn { required property var modelData; label: modelData[1]
                                   on: app.cfg.to === modelData[0]; onTapped: app.set("to", modelData[0]) } } }
+                    Head { text: "Second language" }
+                    Text { width: parent.width; wrapMode: Text.Wrap; color: "black"; font.pixelSize: Math.round(app.u * 0.7)
+                           text: "Translate uses it for text that is already in " + app.langName(app.cfg.to) + "." }
+                    Flow { width: parent.width; spacing: Math.round(app.u * 0.4)
+                        Btn { label: "None"; on: !app.cfg.second || app.cfg.second === app.cfg.to; onTapped: app.set("second", "") }
+                        Repeater { model: app.langs.slice(1).filter(function(l) { return l[0] !== app.cfg.to; })
+                            Btn { required property var modelData; label: modelData[1]
+                                  on: app.cfg.second === modelData[0]; onTapped: app.set("second", modelData[0]) } } }
                     Head { text: "Source order" }
                     Repeater { model: app.cfg.order
                         Item {

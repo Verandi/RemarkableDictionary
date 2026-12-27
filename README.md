@@ -38,6 +38,7 @@ Select some text in a PDF or EPUB. The menu has three new buttons: **Translate**
 <p align="center"><img src="images/settings.png" width="480" alt="The settings: languages, source order, offline dictionary, API key and prompts"></p>
 
 - **Languages:** Italian, English, French, German, Spanish and Portuguese. The source language can be detected automatically.
+- **Second language:** Translate puts text that is already in the target language into this one instead. With English as the target and French as the second language, French text becomes English and English text becomes French, so you can read both without changing the settings. **None** keeps everything in the target language.
 - **Source order:** if the first source has no answer, the next one is tried. Any source can be turned off.
 - **Prompts:** you can rewrite what Claude is asked. `{language}` becomes the target language.
 - **Save & close** keeps your changes, and so does tapping outside the window. **Ignore** discards them.
