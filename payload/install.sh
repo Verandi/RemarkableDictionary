@@ -33,7 +33,7 @@ checks(){
 migrate_key(){
   [ -s $C/anthropic.key ] && return
   for f in $Q/*.qmd $BACKUP/*.qmd; do
-    [ -f "$f" ] && grep -qE 'glyphDictionary|glyphTranslate' "$f" || continue
+    [ -f "$f" ] && grep -qE 'glyph(Dictionary|Translate)([^A-Za-z]|$)' "$f" || continue
     k=$(grep -oE 'sk-ant-[A-Za-z0-9_-]{20,250}' "$f" | head -n 1)
     [ -n "$k" ] || continue
     (umask 077; printf '%s\n' "$k" > $C/.key.new) && mv -f $C/.key.new $C/anthropic.key && ok "Claude API key taken from ${f##*/}: no need to enter it again"
@@ -67,7 +67,7 @@ install)
   migrate_key
   # Two extensions that add the same buttons would clash
   for f in $Q/*.qmd; do
-    [ -f "$f" ] && grep -qE 'glyphDictionary|glyphTranslate' "$f" || continue
+    [ -f "$f" ] && grep -qE 'glyph(Dictionary|Translate)([^A-Za-z]|$)' "$f" || continue
     cp -p "$f" "$HERE/old/qmd/" || exit 5
     if [ "${f##*/}" != $QMD ]; then cp -p "$f" $BACKUP/ || exit 5; ok "${f##*/} moved to $BACKUP"; fi
     rm -f "$f"

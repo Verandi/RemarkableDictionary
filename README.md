@@ -141,7 +141,7 @@ Run the first two steps on the computer, in the folder of this repository, with 
 
    ```sh
    mkdir -p -m 700 ~/xovi/remarkable-dictionary-backup
-   grep -lE 'glyphDictionary|glyphTranslate' *.qmd | while read -r f; do mv "$f" ~/xovi/remarkable-dictionary-backup/; done
+   grep -lE 'glyph(Dictionary|Translate)([^A-Za-z]|$)' *.qmd | while read -r f; do mv "$f" ~/xovi/remarkable-dictionary-backup/; done
    ```
 
 5. Install qt-command-executor if you don't have it, then the extension:
