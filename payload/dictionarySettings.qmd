@@ -1,0 +1,80 @@
+; RemarkableDictionary with settings, for reMarkable OS 3.29.1.0 (test).
+; The buttons open Dict.qml; all the logic is in DictView.qml.
+AFFECT [[12259112214001761982]]
+TRAVERSE ?#[[10742505294233132260]]
+LOCATE AFTER ALL
+INSERT {
+    ~&425121728314878811&~.~&16765000136167945189&~.~&7081261925573&~ {
+        ~&5972374&~: glyphTranslate
+        ~&481641799955318521&~: ~&5971598&~.~&233696851602406&~
+        ~&6504337259&~: ~&10742505294233132260&~.~&6504337259&~
+        ~&8399601734642709923&~: ~&"15094524446771849602&~
+        ~&6504315758&~: "Translate"
+        ~&254542236275632405&~: {
+            var _nb = ~&8042775487372731173&~;
+            var _mt = ~&16233397387354133199&~;
+            var _h = ~&6504254477&~;
+            var top = glyphTranslate;
+            while (top.parent) top = top.parent;
+            var comp = Qt.createComponent("file:///home/root/.local/share/remarkable-dictionary/Dict.qml");
+            var obj = comp.status === Component.Ready ? comp.createObject(top, { mode: "translate", selection: String(~&16536305558369206583&~ || "") }) : null;
+            _h.~&8399151258996061234&~ = false;
+            _h.~&214622501183&~();
+            if (!obj) {
+                ~&233724020023100&~.log("[dict] " + comp.errorString());
+                _nb.~&1005189986693850405&~ = false;
+                _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "RemarkableDictionary: panel not installed." };
+                _mt.~&233743006639214&~();
+            }
+        }
+    }
+    ~&425121728314878811&~.~&16765000136167945189&~.~&7081261925573&~ {
+        ~&5972374&~: glyphDictionary
+        ~&481641799955318521&~: ~&5971598&~.~&233696851602406&~
+        ~&6504337259&~: ~&10742505294233132260&~.~&6504337259&~
+        ~&8399601734642709923&~: ~&"15094524446771849602&~
+        ~&6504315758&~: "Dictionary"
+        ~&254542236275632405&~: {
+            var _nb = ~&8042775487372731173&~;
+            var _mt = ~&16233397387354133199&~;
+            var _h = ~&6504254477&~;
+            var top = glyphDictionary;
+            while (top.parent) top = top.parent;
+            var comp = Qt.createComponent("file:///home/root/.local/share/remarkable-dictionary/Dict.qml");
+            var obj = comp.status === Component.Ready ? comp.createObject(top, { mode: "dictionary", selection: String(~&16536305558369206583&~ || "") }) : null;
+            _h.~&8399151258996061234&~ = false;
+            _h.~&214622501183&~();
+            if (!obj) {
+                ~&233724020023100&~.log("[dict] " + comp.errorString());
+                _nb.~&1005189986693850405&~ = false;
+                _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "RemarkableDictionary: panel not installed." };
+                _mt.~&233743006639214&~();
+            }
+        }
+    }
+    ~&425121728314878811&~.~&16765000136167945189&~.~&7081261925573&~ {
+        ~&5972374&~: glyphSettings
+        ~&481641799955318521&~: ~&5971598&~.~&233696851602406&~
+        ~&6504337259&~: ~&10742505294233132260&~.~&6504337259&~
+        ~&8399601734642709923&~: ~&"13873223703509114409&~
+        ~&254542236275632405&~: {
+            var _nb = ~&8042775487372731173&~;
+            var _mt = ~&16233397387354133199&~;
+            var _h = ~&6504254477&~;
+            var top = glyphSettings;
+            while (top.parent) top = top.parent;
+            var comp = Qt.createComponent("file:///home/root/.local/share/remarkable-dictionary/Dict.qml");
+            var obj = comp.status === Component.Ready ? comp.createObject(top, { mode: "settings", selection: String(~&16536305558369206583&~ || "") }) : null;
+            _h.~&8399151258996061234&~ = false;
+            _h.~&214622501183&~();
+            if (!obj) {
+                ~&233724020023100&~.log("[dict] " + comp.errorString());
+                _nb.~&1005189986693850405&~ = false;
+                _nb.~&16299287846731412336&~ = { ~&233736549263054&~: "RemarkableDictionary: panel not installed." };
+                _mt.~&233743006639214&~();
+            }
+        }
+    }
+}
+END TRAVERSE
+END AFFECT
