@@ -17,7 +17,7 @@ This project stands on other people's work:
 
 ## Support
 
-If you find this useful, you can [☕ **buy me a coffee with PayPal**](https://www.paypal.com/donate/?business=cortisolo%40gmail.com&currency_code=EUR&item_name=RemarkableDictionary). Thank you!
+If you find this useful, you can [☕ **buy me a coffee with PayPal**](https://paypal.me/ansferRem). Thank you!
 
 ---
 
