@@ -186,7 +186,11 @@ Item {
         function two(n) { return (n < 10 ? "0" : "") + n; }
         var when = Qt.formatDateTime(d, "yyyy-MM-ddTHH:mm") + (off < 0 ? "-" : "+") + two(Math.floor(Math.abs(off) / 60)) + ":" + two(Math.abs(off) % 60);
         var e = list && list.length ? list[0] : null;
-        var line = [when, word, e ? e.lang : "", e && e.senses && e.senses.length ? e.senses[0][0] : "", from || "not found"]
+        var meaning = e && e.senses && e.senses.length ? e.senses[0][0] : "";
+        // An inflected form ("beguiled") also gets the first meaning of its base word
+        var base = e && e.of ? list.filter(function(x) { return x.base && e.of.indexOf(x.w) >= 0 && x.senses && x.senses.length; })[0] : null;
+        if (base) meaning += " — " + base.senses[0][0];
+        var line = [when, word, e ? e.lang : "", meaning, from || "not found"]
             .map(function(f) { return oneLine(f); }).join("\t");
         var old = readFile("words.tsv");
         if (!old) old = "date\tword\tlanguage\tmeaning\tsource\n";
